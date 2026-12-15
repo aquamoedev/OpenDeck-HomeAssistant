@@ -1,0 +1,45 @@
+{
+  "Name": "Home Assistant", "Version": "1.0.0", "Author": "re0.eu",
+  "Icon": "icons/home", "Category": "Home Assistant", "CategoryIcon": "icons/home",
+  "CodePath": "plugin.html", "PropertyInspectorPath": "pi.html",
+  "OS": [{"Platform":"windows"},{"Platform":"mac"},{"Platform":"linux"}],
+  "Actions": [
+    {
+      "UUID": "eu.re0.homeassistant.light", "Name": "灯具开关", "Icon": "icons/light-on",
+      "Controllers": ["Keypad"], "DisableAutomaticStates": true, "SupportedInMultiActions": false,
+      "States": [{"Image":"icons/light-off"},{"Image":"icons/light-on"},{"Image":"icons/offline"}]
+    },
+    {
+      "UUID": "eu.re0.homeassistant.switch", "Name": "开关实体 · Switch", "Icon": "icons/switch-on",
+      "Controllers": ["Keypad"], "DisableAutomaticStates": true, "SupportedInMultiActions": false,
+      "States": [{"Image":"icons/switch-off"},{"Image":"icons/switch-on"},{"Image":"icons/offline"}]
+    },
+    {
+      "UUID": "eu.re0.homeassistant.play", "Name": "播放 / 暂停", "Icon": "icons/play",
+      "Controllers": ["Keypad"], "DisableAutomaticStates": true, "SupportedInMultiActions": false,
+      "States": [{"Image":"icons/play"},{"Image":"icons/pause"},{"Image":"icons/offline"}]
+    },
+    {
+      "UUID": "eu.re0.homeassistant.previous", "Name": "上一曲", "Icon": "icons/previous",
+      "Controllers": ["Keypad"], "DisableAutomaticStates": true, "SupportedInMultiActions": false,
+      "States": [{"Image":"icons/previous"},{"Image":"icons/offline"}]
+    },
+    {
+      "UUID": "eu.re0.homeassistant.next", "Name": "下一曲", "Icon": "icons/next",
+      "Controllers": ["Keypad"], "DisableAutomaticStates": true, "SupportedInMultiActions": false,
+      "States": [{"Image":"icons/next"},{"Image":"icons/offline"}]
+    },
+    {
+      "UUID": "eu.re0.homeassistant.brightness", "Name": "灯具亮度", "Icon": "icons/brightness",
+      "Controllers": ["Encoder"], "DisableAutomaticStates": true, "SupportedInMultiActions": false,
+      "Encoder": {"layout":"$A1","Icon":"icons/brightness","TriggerDescription":{"Rotate":"调节亮度","Push":"开灯 / 关灯"}},
+      "States": [{"Image":"icons/light-off"},{"Image":"icons/brightness"},{"Image":"icons/offline"}]
+    },
+    {
+      "UUID": "eu.re0.homeassistant.volume", "Name": "播放器音量", "Icon": "icons/volume",
+      "Controllers": ["Encoder"], "DisableAutomaticStates": true, "SupportedInMultiActions": false,
+      "Encoder": {"layout":"$A1","Icon":"icons/volume","TriggerDescription":{"Rotate":"调节音量","Push":"静音 / 取消静音"}},
+      "States": [{"Image":"icons/volume"},{"Image":"icons/mute"},{"Image":"icons/offline"}]
+    }
+  ]
+}

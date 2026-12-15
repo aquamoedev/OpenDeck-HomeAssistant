@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home Assistant 设置</title>
+  <style>
+    :root{color-scheme:dark;font:13px/1.5 system-ui,'Microsoft YaHei',sans-serif;color:#f0f3f5;--line:#465059;--accent:#56cfff}
+    *{box-sizing:border-box}body{margin:0;padding:10px 12px 20px;background:#25292e}
+    header,.row,summary{display:flex;align-items:center;gap:8px}header{margin-bottom:12px;flex-wrap:wrap}strong{font-size:14px}
+    #status{margin-left:auto;font-size:12px;color:#ffca77}#status::before{content:'●';margin-right:5px}#status.ok{color:#62e1b5}
+    .row{margin-top:8px}input,select,button{font:inherit;border:1px solid var(--line);border-radius:6px;min-height:32px;padding:5px 8px;color:inherit;background:#191e23;min-width:0}
+    input,select{width:100%}button{cursor:pointer;white-space:nowrap;background:#353f48}button.primary{color:#092634;background:var(--accent);border:0;font-weight:600;padding-inline:14px}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:1px}button:hover{filter:brightness(1.13)}button:disabled{opacity:.55}
+    label{display:block;margin:9px 0 4px}small,output{display:block;color:#aab8c5;margin-top:5px;font-size:12px;overflow-wrap:anywhere}
+    details{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}summary{cursor:pointer;color:#d4e4ef}summary::after{content:'＋';margin-left:auto}details[open] summary::after{content:'−'}
+    #step{width:74px}#error{color:#ffac91}#stepRow label{margin:0}fieldset{border:0;margin:0;padding:0;min-width:0}[hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <header><img src="icons/home.png" width="27" height="27" alt=""><strong>Home Assistant</strong><span id="status" role="status">等待插件</span></header>
+  <fieldset id="binding" disabled>
+    <div class="row"><input type="search" id="search" placeholder="搜索名称或实体 ID" aria-label="筛选实体"><button id="refresh">刷新</button></div>
+    <label for="list" id="domain">实体</label><select id="list"></select>
+    <div class="row"><input id="entity" spellcheck="false" autocomplete="off" placeholder="也可手动输入实体 ID" aria-label="实体 ID"><button id="bind">绑定</button></div>
+    <output id="state"></output>
+    <div id="dial" hidden><div id="stepRow" class="row"><label for="step">每格调节</label><input id="step" type="number" min="1" max="100" step="1" required>%</div><small id="push"></small></div>
+  </fieldset>
+  <output id="error" role="alert"></output>
+  <details id="connection" open>
+    <summary>服务器连接 · 所有动作共用</summary>
+    <form id="server" autocomplete="off">
+      <label for="address">Home Assistant 地址</label><input required id="address" spellcheck="false" placeholder="http://homeassistant.local:8123">
+      <label for="token">长期访问令牌</label><input id="token" type="password" autocomplete="new-password" placeholder="从个人资料 → 安全中创建">
+      <div class="row"><button id="save" class="primary" disabled>保存并连接</button><button type="button" id="retry">重新连接</button></div>
+      <small>令牌保存在 OpenDeck 本机全局设置中，未加密。跨网络连接请使用 HTTPS。</small>
+    </form>
+  </details>
+  <script src="common.js"></script>
+  <script src="pi.js"></script>
+</body>
+</html>

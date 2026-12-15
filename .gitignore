@@ -1,0 +1,6 @@
+# Local build staging and browser test profiles
+dist/.stage/
+dist/edge-session/
+*.log
+.DS_Store
+__pycache__/

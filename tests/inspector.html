@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><title>Inspector integration test</title>
+<style>body{background:#121820;color:#c5f3df;font:15px system-ui}iframe{border:0}</style>
+<p id="result">Running</p>
+<iframe id="plugin" hidden src="../eu.re0.homeassistant.sdPlugin/plugin.html"></iframe>
+<iframe id="pi" width="345" height="580" src="../eu.re0.homeassistant.sdPlugin/pi.html"></iframe>
+<script>
+const result = document.getElementById('result');
+window.onerror = message => result.textContent = 'FAIL ' + message;
+function assert(value, reason) { if (!value) throw Error(reason); }
+window.onload = () => {
+  const context='device.Default.Encoder.1.0', action='eu.re0.homeassistant.volume';
+  const plugin=document.getElementById('plugin').contentWindow;
+  const pi=document.getElementById('pi').contentWindow;
+  const $=id=>pi.document.getElementById(id);
+  let main, inspector, ha, saved={}, settings={preserve:7};
+  const devices=[{entity_id:'media_player.room',state:'playing',attributes:{friendly_name:'客厅音箱',volume_level:0.31,is_volume_muted:false}},
+    {entity_id:'media_player.study',state:'paused',attributes:{friendly_name:'书房音箱',volume_level:0.24}},
+    {entity_id:'light.room',state:'off',attributes:{friendly_name:'客厅灯'}}];
+  class Mock {
+    readyState=1;
+    constructor(url) {
+      if (url.includes('api/websocket')) {ha=this;queueMicrotask(()=>this.recv({type:'auth_required'}));}
+      else if (!main) main=this; else inspector=this;
+    }
+    close(){this.readyState=3;}
+    recv(msg){this.onmessage({data:JSON.stringify(msg)});}
+    send(text){
+      const m=JSON.parse(text);
+      if (!this.registered && this!==ha) {
+        assert(m.event===(this===main?'registerPlugin':'registerPropertyInspector'),'registration');
+        this.registered=true;
+      }
+      if(this===ha){
+        if(m.type==='auth') {assert(m.access_token==='dummy','auth'); this.recv({type:'auth_ok'});}
+        else if(m.type==='ping')this.recv({type:'pong',id:m.id});
+        else this.recv({type:'result',id:m.id,success:true,result:m.type==='get_states'?devices:null});
+      } else if(m.event==='getGlobalSettings') main.recv({event:'didReceiveGlobalSettings',payload:{settings:saved}});
+      else if(m.event==='setGlobalSettings') {saved=m.payload;main.recv({event:'didReceiveGlobalSettings',payload:{settings:saved}});}
+      else if(m.event==='setSettings') {settings=m.payload;main.recv({event:'didReceiveSettings',context,action,payload:{settings}});}
+      else if(m.event==='getSettings') inspector.recv({event:'didReceiveSettings',context,action,payload:{settings}});
+      else if(m.event==='sendToPlugin') main.recv(m);
+      else if(m.event==='sendToPropertyInspector') {assert(!text.includes('dummy'),'token in response');inspector.recv(m);}
+    }
+  }
+  plugin.WebSocket=pi.WebSocket=Mock;
+  plugin.connectOpenActionSocket(1234,'demo.sdPlugin','registerPlugin','{}');main.onopen();
+  main.recv({event:'willAppear',context,action,payload:{settings}});
+  pi.connectOpenActionSocket(1234,context,'registerPropertyInspector','{}',JSON.stringify({context,action,payload:{settings}}));inspector.onopen();
+  assert(!$('dial').hidden && $('step').value==='2','dial defaults');
+  $('address').value='http://demo.invalid:8123';$('token').value='dummy';$('save').click();
+  setTimeout(()=>{
+    assert($('token').value==='' && $('status').textContent==='已连接','configuration');
+    assert($('list').options.length===3,'domain filtering');
+    $('search').value='客厅';$('search').dispatchEvent(new Event('input'));
+    assert($('list').options.length===2,'name filter');
+    $('list').value='media_player.room';$('list').dispatchEvent(new Event('change'));
+    $('step').value=4;$('step').dispatchEvent(new Event('change'));
+    assert(settings.entity==='media_player.room' && settings.step===4 && settings.preserve===7 && !settings.token,'save');
+    $('entity').value='switch.test';$('bind').click();assert(settings.entity==='media_player.room','domain guard');
+    $('entity').value='media_player.room';$('bind').click();
+    main.recv({event:'propertyInspectorDidDisappear',context,action});
+    pi.connectElgatoStreamDeckSocket(1234,context,'registerPropertyInspector','{}');inspector.onopen();
+    assert($('step').value==='4' && $('list').value===settings.entity,'reload and fallback');
+    assert($('state').textContent.includes('31%'),'status');
+    assert(pi.document.documentElement.scrollWidth<=pi.innerWidth,'overflow');
+    result.textContent='PASS · registration / settings / filter / validation / restore / layout';
+  },100);
+};
+</script>
